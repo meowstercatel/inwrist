@@ -6,7 +6,6 @@ import java.io.IOException
 import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
-import java.net.URLEncoder
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
@@ -38,9 +37,11 @@ class InPostClient(private val tokens: TokenStore) {
     }
 
     private fun refreshAccessToken() {
-        val form = "client_id=${encode(CLIENT_ID)}" +
-            "&grant_type=refresh_token" +
-            "&refresh_token=${encode(tokens.refreshToken.orEmpty())}"
+        val form = QueryStringBuilder()
+            .add("client_id", CLIENT_ID)
+            .add("grant_type", "refresh_token")
+            .add("refresh_token", tokens.refreshToken.orEmpty())
+            .build()
         val response = request(
             "POST", "global/oauth2/token", false,
             "application/x-www-form-urlencoded", form
@@ -155,8 +156,6 @@ class InPostClient(private val tokens: TokenStore) {
 
         private fun nonEmpty(value: String?): String? =
             if (value.isNullOrEmpty() || value == "null") null else value
-
-        private fun encode(value: String): String = URLEncoder.encode(value, "UTF-8")
 
         private fun readAll(stream: InputStream?): String =
             stream?.use { it.readBytes().toString(Charsets.UTF_8) } ?: ""
