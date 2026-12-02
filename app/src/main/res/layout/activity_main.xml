@@ -13,6 +13,5 @@
         android:scrollbars="vertical" />
 
     <TextClock
-        style="@style/TimeText"
-        android:layout_marginTop="6dp" />
+        style="@style/TimeText" />
 </FrameLayout>

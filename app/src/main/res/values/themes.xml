@@ -6,12 +6,17 @@
     </style>
 
     <style name="TimeText">
-        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_gravity">center_horizontal</item>
+        <item name="android:layout_gravity">top</item>
         <item name="android:format12Hour">h:mm</item>
         <item name="android:format24Hour">HH:mm</item>
         <item name="android:textColor">@color/on_surface</item>
         <item name="android:textSize">12sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:paddingTop">6dp</item>
+        <item name="android:paddingBottom">10dp</item>
+        <item name="android:gravity">center_horizontal</item>
+        <item name="android:background">@drawable/bg_time_scrim</item>
     </style>
 </resources>

@@ -26,14 +26,15 @@ class ParcelDetailActivity : Activity() {
 
         sender.text = parcel.sender
         findViewById<TextView>(R.id.tracking_number).text =
-            ParcelRepository.shortNumber(parcel.trackingNumber)
+            getString(R.string.tracking_number, ParcelRepository.shortNumber(parcel.trackingNumber))
         findViewById<TextView>(R.id.status).text = parcel.status.label
 
         findViewById<View>(R.id.pickup_section).visibility = if (ready) View.VISIBLE else View.GONE
-        findViewById<TextView>(R.id.pickup_code).text = parcel.pickupCode
+        findViewById<TextView>(R.id.pickup_code).text = parcel.pickupCode.chunked(3).joinToString(" ")
         findViewById<TextView>(R.id.expires_at).text = getString(R.string.expires_at, parcel.expiresAt)
 
-        findViewById<TextView>(R.id.locker).text = "${parcel.lockerName}\n${parcel.lockerAddress}"
+        findViewById<TextView>(R.id.locker_name).text = parcel.lockerName
+        findViewById<TextView>(R.id.locker_address).text = parcel.lockerAddress
     }
 
     companion object {

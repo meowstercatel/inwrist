@@ -61,7 +61,8 @@ class MainActivity : Activity() {
                 TYPE_HEADER -> (view as TextView).text = headerText()
                 TYPE_PARCEL -> bindParcel(view, parcels[position - 1])
                 TYPE_SETTINGS -> {
-                    bindChip(view, getString(R.string.settings), null, R.drawable.bg_chip_child, R.color.on_surface)
+                    bindChip(view, getString(R.string.settings), null, R.drawable.bg_chip_child, R.color.on_surface_variant)
+                    view.alpha = 1f
                     view.setOnClickListener {
                         startActivity(Intent(this@MainActivity, SettingsActivity::class.java))
                     }
@@ -80,11 +81,14 @@ class MainActivity : Activity() {
 
         private fun bindParcel(view: View, parcel: Parcel) {
             val ready = parcel.status == ParcelStatus.READY_TO_PICKUP
+            val secondary = if (ready) getString(R.string.pickup_summary, parcel.pickupCode.chunked(3).joinToString(" "))
+            else parcel.status.label
             bindChip(
-                view, parcel.sender, parcel.status.label,
+                view, parcel.sender, secondary,
                 if (ready) R.drawable.bg_chip_primary else R.drawable.bg_chip_secondary,
                 if (ready) R.color.on_primary else R.color.on_surface
             )
+            view.alpha = if (parcel.status == ParcelStatus.PICKED_UP) 0.5f else 1f
             view.setOnClickListener {
                 startActivity(
                     Intent(this@MainActivity, ParcelDetailActivity::class.java)

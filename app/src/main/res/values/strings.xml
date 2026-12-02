@@ -1,11 +1,11 @@
 <resources>
     <string name="app_name">InWrist</string>
 
-    <string name="ready_count">Do odbioru: %1$d</string>
+    <string name="ready_count">%1$d do odbioru</string>
     <string name="settings">Ustawienia</string>
     <string name="parcel_not_found">Nie znaleziono paczki</string>
     <string name="pickup_code">Kod odbioru</string>
-    <string name="expires_at">Ważna do: %1$s</string>
+    <string name="expires_at">do %1$s</string>
 
     <string name="loading">Ładowanie…</string>
     <string name="no_parcels">Brak paczek</string>
@@ -13,4 +13,7 @@
     <string name="logged_in">Zalogowano</string>
     <string name="logged_out">Nie zalogowano</string>
     <string name="logout">Wyloguj</string>
+    <string name="pickup_summary">Kod %1$s</string>
+    <string name="tracking_number">Nr %1$s</string>
+    <string name="account">Konto InPost</string>
 </resources>
