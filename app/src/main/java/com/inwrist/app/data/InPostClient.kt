@@ -3,9 +3,6 @@ package com.inwrist.app.data
 import org.json.JSONException
 import org.json.JSONObject
 import java.io.IOException
-import java.io.InputStream
-import java.net.HttpURLConnection
-import java.net.URL
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
@@ -14,17 +11,24 @@ class InPostClient(private val tokens: TokenStore) {
 
     class AuthException(message: String) : IOException(message)
 
-    private class Response(val code: Int, val body: String)
+    private val http = HttpClient(
+        mapOf(
+            "User-Agent" to USER_AGENT,
+            "Accept" to "application/json",
+            "Accept-Language" to "pl-PL",
+            "X-App-Id" to APP_ID
+        )
+    )
 
     @Throws(IOException::class)
     fun fetchTrackedParcels(): List<Parcel> {
         if (!tokens.isLoggedIn) throw AuthException("Not logged in")
         if (tokens.accessToken == null) refreshAccessToken()
 
-        var response = get("v4/parcels/tracked")
+        var response = authorizedGet(TRACKED_PARCELS_PATH)
         if (response.code == 401) {
             refreshAccessToken()
-            response = get("v4/parcels/tracked")
+            response = authorizedGet(TRACKED_PARCELS_PATH)
         }
         if (response.code == 401) throw AuthException("Session expired")
         if (response.code != 200) throw IOException("HTTP ${response.code}")
@@ -41,11 +45,7 @@ class InPostClient(private val tokens: TokenStore) {
             .add("client_id", CLIENT_ID)
             .add("grant_type", "refresh_token")
             .add("refresh_token", tokens.refreshToken.orEmpty())
-            .build()
-        val response = request(
-            "POST", "global/oauth2/token", false,
-            "application/x-www-form-urlencoded", form
-        )
+        val response = http.postForm(endpoint(TOKEN_PATH), form)
         if (response.code == 400 || response.code == 401) {
             tokens.clear()
             throw AuthException("Refresh token rejected")
@@ -59,43 +59,17 @@ class InPostClient(private val tokens: TokenStore) {
         }
     }
 
-    private fun get(path: String): Response = request("GET", path, true, null, null)
+    private fun authorizedGet(path: String): HttpClient.Response =
+        http.get(endpoint(path), mapOf("Authorization" to "Bearer ${tokens.accessToken}"))
 
-    private fun request(
-        method: String,
-        path: String,
-        authorized: Boolean,
-        contentType: String?,
-        body: String?
-    ): Response {
-        val connection = URL(BASE_URL + path).openConnection() as HttpURLConnection
-        try {
-            connection.requestMethod = method
-            connection.connectTimeout = 15000
-            connection.readTimeout = 20000
-            connection.setRequestProperty("User-Agent", USER_AGENT)
-            connection.setRequestProperty("Accept", "application/json")
-            connection.setRequestProperty("Accept-Language", "pl-PL")
-            connection.setRequestProperty("X-App-Id", "pl.inpost.inmobile")
-            if (authorized) {
-                connection.setRequestProperty("Authorization", "Bearer ${tokens.accessToken}")
-            }
-            if (body != null) {
-                connection.doOutput = true
-                connection.setRequestProperty("Content-Type", contentType)
-                connection.outputStream.use { it.write(body.toByteArray()) }
-            }
-            val code = connection.responseCode
-            val stream = if (code >= 400) connection.errorStream else connection.inputStream
-            return Response(code, readAll(stream))
-        } finally {
-            connection.disconnect()
-        }
-    }
+    private fun endpoint(path: String): UrlQuery = UrlQuery(BASE_URL).path(path)
 
     companion object {
         private const val BASE_URL = "https://api-inmobile-pl.easypack24.net/"
         private const val CLIENT_ID = "inpost-mobile"
+        private const val APP_ID = "pl.inpost.inmobile"
+        private const val TRACKED_PARCELS_PATH = "v4/parcels/tracked"
+        private const val TOKEN_PATH = "global/oauth2/token"
         private const val USER_AGENT =
             "InPost Mobile/4.23.1(42301000) (Android 14; Wear OS; PL pl-PL)"
         private val EXPIRY_FORMAT = DateTimeFormatter.ofPattern("dd.MM, HH:mm")
@@ -156,8 +130,5 @@ class InPostClient(private val tokens: TokenStore) {
 
         private fun nonEmpty(value: String?): String? =
             if (value.isNullOrEmpty() || value == "null") null else value
-
-        private fun readAll(stream: InputStream?): String =
-            stream?.use { it.readBytes().toString(Charsets.UTF_8) } ?: ""
     }
 }
